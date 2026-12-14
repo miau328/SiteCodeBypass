@@ -1,0 +1,174 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Meow Beam Hub</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#090610;color:white;font-family:Arial;text-align:center}
+header{padding:25px;background:#190e29;border-bottom:2px solid #a855f7}
+h1{color:#c084fc}
+section{background:#191124;margin:18px auto;padding:22px;width:90%;max-width:430px;border:1px solid #7134a0;border-radius:12px}
+button{background:#9239d4;color:white;border:0;padding:13px;border-radius:7px;font-weight:bold;margin:6px;width:90%}
+button:disabled{opacity:.5}
+input{padding:12px;width:90%;border:1px solid #a855f7;background:#090610;color:white;border-radius:7px;margin:8px}
+.points{color:#d8a4ff;font-size:25px}
+#result{overflow-wrap:anywhere;color:#d8a4ff;font-size:18px}
+</style>
+</head>
+<body>
+
+<header>
+<h1>⚡ MEOW BEAM HUB ⚡</h1>
+<p>Welcome to the Beam World</p>
+</header>
+
+<section>
+<h2>💰 Tu saldo</h2>
+<div class="points" id="points">50 puntos</div>
+</section>
+
+<section>
+<h2>🎁 Recompensa diaria</h2>
+<p>Recibe 50 puntos cada día.</p>
+<button onclick="dailyReward()">Reclamar recompensa</button>
+<p id="dailyMessage"></p>
+</section>
+
+<section>
+<h2>🔑 Códigos</h2>
+<input id="code" placeholder="Escribe tu código">
+<button onclick="redeemCode()">Canjear código</button>
+<p id="codeMessage"></p>
+</section>
+
+<section>
+<h2>🔐 Delta Access</h2>
+<p>Precio: 10 puntos</p>
+<input id="username" placeholder="Nombre de usuario Roblox">
+<input id="deltaCode" placeholder="Código de Delta (XXX-XXX-XXX)">
+<button id="continueButton" onclick="generate()">Continuar</button>
+<p id="loading"></p>
+<div id="result"></div>
+</section>
+
+<script>
+let points=Number(localStorage.getItem("meowPoints"));
+
+if(!Number.isFinite(points))points=50;
+
+let usedCodes=JSON.parse(localStorage.getItem("meowCodes")||"[]");
+
+const codes={
+meow:100,
+beam:50,
+discord:70,
+delta:80,
+keykey:99,
+minecraft:-1,
+roblox:10,
+meowzapvoidgen12:500
+};
+
+function update(){
+document.getElementById("points").textContent=points+" puntos";
+localStorage.setItem("meowPoints",points);
+}
+
+function dailyReward(){
+let today=new Date().toDateString();
+
+if(localStorage.getItem("meowDaily")===today){
+document.getElementById("dailyMessage").textContent="Ya reclamaste hoy.";
+return;
+}
+
+points+=50;
+localStorage.setItem("meowDaily",today);
+update();
+
+document.getElementById("dailyMessage").textContent="¡Recibiste 50 puntos!";
+}
+
+function redeemCode(){
+let code=document.getElementById("code").value.trim().toLowerCase();
+let message=document.getElementById("codeMessage");
+
+if(code==="free robux"){
+message.textContent="Esto es una simulación.";
+return;
+}
+
+if(!Object.hasOwn(codes,code)){
+message.textContent="Código inválido.";
+return;
+}
+
+if(usedCodes.includes(code)){
+message.textContent="Código ya utilizado.";
+return;
+}
+
+points+=codes[code];
+
+usedCodes.push(code);
+localStorage.setItem("meowCodes",JSON.stringify(usedCodes));
+
+update();
+message.textContent="¡Código canjeado!";
+}
+
+function generate(){
+let user=document.getElementById("username").value.trim();
+let code=document.getElementById("deltaCode").value.trim();
+
+let loading=document.getElementById("loading");
+let result=document.getElementById("result");
+let button=document.getElementById("continueButton");
+
+result.textContent="";
+
+if(!user){
+loading.textContent="Escribe tu usuario.";
+return;
+}
+
+if(!/^[A-Z0-9]{3}-[A-Z0-9]{3}-[A-Z0-9]{3}$/i.test(code)){
+loading.textContent="Código inválido. Usa XXX-XXX-XXX.";
+return;
+}
+
+if(points<10){
+loading.textContent="No tienes suficientes puntos. Necesitas 10.";
+return;
+}
+
+points-=10;
+update();
+
+button.disabled=true;
+loading.textContent="Cargando...";
+
+setTimeout(()=>{
+let chars="ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789!@#$";
+let password="";
+
+for(let i=0;i<14;i++){
+password+=chars[Math.floor(Math.random()*chars.length)];
+}
+
+loading.textContent="¡Proceso terminado!";
+result.textContent="Contraseña generada: "+password;
+
+button.disabled=false;
+},3000);
+}
+
+update();
+</script>
+
+</body>
+  </html>
+  
